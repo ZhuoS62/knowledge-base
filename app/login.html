@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌柜智库 - 登录</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    height: 100vh; display: flex; align-items: center; justify-content: center;
+}
+.login-card {
+    background: white; border-radius: 20px; padding: 40px; width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.login-card h1 { text-align: center; font-size: 24px; margin-bottom: 4px; color: #1a1a2e; }
+.login-card .sub { text-align: center; color: #999; font-size: 13px; margin-bottom: 28px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+.form-group input {
+    width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb;
+    border-radius: 12px; font-size: 14px; outline: none; transition: border-color .2s;
+}
+.form-group input:focus { border-color: #2563eb; }
+.btn {
+    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    font-size: 15px; cursor: pointer; transition: all .2s; margin-top: 8px;
+}
+.btn-primary { background: #2563eb; color: white; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-text { background: none; color: #666; font-size: 13px; margin-top: 4px; }
+.error { color: #ef4444; font-size: 12px; text-align: center; margin-top: 8px; display: none; }
+.success { color: #22c55e; font-size: 12px; text-align: center; margin-top: 8px; display: none; }
+.hint { text-align: center; color: #aaa; font-size: 11px; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="login-card">
+    <h1>🏪 掌柜智库</h1>
+    <p class="sub">企业级智能知识库系统</p>
+
+    <div id="loginForm">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="username" placeholder="请输入用户名" autofocus>
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" placeholder="请输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <p class="error" id="error"></p>
+        <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+        <button class="btn btn-text" onclick="showRegister()">还没有账号？立即注册</button>
+    </div>
+
+    <div id="registerForm" style="display:none">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="regUsername" placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="regPassword" placeholder="请输入密码（至少4位）">
+        </div>
+        <p class="error" id="regError"></p>
+        <p class="success" id="regSuccess"></p>
+        <button class="btn btn-primary" onclick="doRegister()">注 册</button>
+        <button class="btn btn-text" onclick="showLogin()">已有账号？返回登录</button>
+    </div>
+
+    <p class="hint">默认账号: admin / admin123</p>
+</div>
+
+<script>
+function showRegister() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+    document.getElementById('regError').style.display = 'none';
+    document.getElementById('regSuccess').style.display = 'none';
+}
+function showLogin() {
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('error').style.display = 'none';
+}
+
+async function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl = document.getElementById('error');
+
+    if (!username || !password) {
+        errEl.textContent = '请输入用户名和密码';
+        errEl.style.display = 'block';
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password}),
+        });
+        const data = await res.json();
+        if (data.ok) {
+            localStorage.setItem('kb_token', data.token);
+            localStorage.setItem('kb_username', data.username);
+            window.location.href = '/';
+        } else {
+            errEl.textContent = data.error || '登录失败';
+            errEl.style.display = 'block';
+        }
+    } catch(e) {
+        errEl.textContent = '网络错误，请检查服务';
+        errEl.style.display = 'block';
+    }
+}
+
+async function doRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const errEl = document.getElementById('regError');
+    const okEl = document.getElementById('regSuccess');
+
+    errEl.style.display = 'none';
+    okEl.style.display = 'none';
+
+    if (!username || username.length < 2) {
+        errEl.textContent = '用户名至少2个字符';
+        errEl.style.display = 'block';
+        return;
+    }
+    if (!password || password.length < 4) {
+        errEl.textContent = '密码至少4个字符';
+        errEl.style.display = 'block';
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password}),
+        });
+        const data = await res.json();
+        if (data.ok) {
+            okEl.textContent = '注册成功！请返回登录';
+            okEl.style.display = 'block';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+        } else {
+            errEl.textContent = data.error || '注册失败';
+            errEl.style.display = 'block';
+        }
+    } catch(e) {
+        errEl.textContent = '网络错误';
+        errEl.style.display = 'block';
+    }
+}
+</script>
+</body>
+</html>
