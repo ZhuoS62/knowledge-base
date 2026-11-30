@@ -34,7 +34,7 @@ knowledge-base/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py           # FastAPI 装配和启动
-│   │   ├── api/              # HTTP、SSE、网页入口
+│   │   ├── api/              # 按 auth / pages / documents / chat / history 拆路由
 │   │   ├── agent/
 │   │   │   ├── ingest/       # 文档导入：图、状态、节点
 │   │   │   ├── query/        # 检索问答：图、状态、节点

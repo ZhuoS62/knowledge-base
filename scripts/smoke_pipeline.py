@@ -84,12 +84,7 @@ def test_query():
 
         workflow = KBQueryWorkflow()
 
-        # 流式查看每个节点的执行
-        for chunk in workflow.run(init_state, stream=True):
-            for node_name, node_result in chunk.items():
-                logger.info(f"  ✅ 节点完成: {node_name}")
-
-        # 最终状态
+        # 使用同一次执行的最终状态，不为日志再跑一遍模型。
         final_state = workflow.run(init_state)
         answer = final_state.get("answer", "无答案")
         logger.info(f"\n📝 最终答案:\n{answer[:500]}...")

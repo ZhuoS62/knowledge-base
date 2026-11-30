@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 with patch("pymongo.MongoClient", side_effect=RuntimeError("offline test")):
     from backend.app.agent.ingest.main_graph import KBImportWorkflow
     from backend.app.agent.query.main_graph import KBQueryWorkflow
-    from backend.app.api import routes
+    from backend.app.api import chat
     from backend.app.core.paths import DOCS_DIR, FRONTEND_FEATURES_DIR, PROMPTS_DIR
     from backend.app.main import app
 
@@ -54,7 +54,7 @@ class AppLayoutTests(unittest.TestCase):
         queue = asyncio.Queue()
         queue.put_nowait({"event": "delta", "data": "测试"})
         queue.put_nowait(None)
-        with patch.dict(routes.sse_queues, {session_id: queue}):
+        with patch.dict(chat.sse_queues, {session_id: queue}):
             response = self.client.get(f"/stream/{session_id}")
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/event-stream", response.headers["content-type"])
