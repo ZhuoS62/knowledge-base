@@ -1,27 +1,7 @@
-"""
-掌柜智库 - 主入口
-用法: uv run python main.py
-"""
-import sys
-from app.core.logger import logger
-
-
-def main():
-    print("""
-╔══════════════════════════════════════════════════╗
-║            🏪 掌柜智库 - 知识库系统              ║
-║    RAG (检索增强生成) 企业级智能知识库            ║
-╚══════════════════════════════════════════════════╝
-    """)
-
-    print("可用命令:")
-    print("  1. 运行完整测试:  uv run python test_pipeline.py")
-    print("  2. 运行导入测试:  uv run python test_import.py")
-    print("  3. 运行查询测试:  uv run python test_query.py")
-    print()
-    print("⚠️  使用前请确保 .env 中配置了正确的 OPENAI_API_KEY")
-    print()
-
+"""掌柜智库：输出本地运行的常用命令。"""
 
 if __name__ == "__main__":
-    main()
+    print("掌柜智库")
+    print("启动 Web：uv run --locked uvicorn backend.app.main:app --host 127.0.0.1 --port 8000")
+    print("离线检查：uv run --locked python -m unittest discover -s backend/tests -v")
+    print("真实模型流程（会调用外部服务）：uv run --locked python -m scripts.smoke_pipeline")
